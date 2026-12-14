@@ -1,2 +1,4 @@
 /venv
 /collectes
+/data
+__pycache__/

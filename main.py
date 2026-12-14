@@ -5,7 +5,7 @@ import requests
 from bs4 import BeautifulSoup
 import json
 import os
-import sys
+import argparse
 from datetime import datetime, timezone
 
 
@@ -137,18 +137,19 @@ def envoyer_s3(chemin):
 
 def main():
     url = "https://www.allocine.fr/film/fichefilm-276608/critiques/spectateurs/"
-    critics = other_page(url)
+    parser = argparse.ArgumentParser(description="Collecte des critiques spectateurs AlloCiné")
+    parser.add_argument("--local", action="store_true",
+                        help="écrit seulement le JSON en local, sans envoi vers S3")
+    parser.add_argument("--pages", type=int, default=None,
+                        help="nombre maximum de pages à parcourir (par défaut : toutes)")
+    args = parser.parse_args()
+
+    critics = other_page(url, pages_max=args.pages)
     print(f"{len(critics)} critiques récupérées")
     if not critics:
         return
-    #else:
-        #for id_critique, infos in critics.items():
-        #    print(f"id : {id_critique}\n")
-        #    for champ, valeur in infos.items():
-        #        print(f"{champ} : {valeur}\n")
-        #    print("-" * 100 + "\n")
     chemin = sauvegarder_json(critics)
-    if "--local" not in sys.argv:         
+    if not args.local:
         envoyer_s3(chemin)
 
 if __name__ == "__main__":
